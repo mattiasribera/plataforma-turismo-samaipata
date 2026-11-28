@@ -52,6 +52,9 @@ public sealed class SamaipataApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DefaultConnection", UnreachableConnectionString);
         builder.UseSetting("Jwt:Key", TestJwtKey);
+        // Issuer and audience come from the git-ignored appsettings.json otherwise; keep the tests self-contained.
+        builder.UseSetting("Jwt:Issuer", "SamaipataTurismo");
+        builder.UseSetting("Jwt:Audience", "SamaipataTurismo");
         builder.UseSetting("ALLOWED_ORIGINS", AllowedOrigin);
         builder.UseSetting("DEV_AUTH_BYPASS", "false");
         builder.UseSetting("REDIS_CONNECTION_STRING", string.Empty);

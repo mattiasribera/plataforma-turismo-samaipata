@@ -54,6 +54,9 @@ public sealed class PostgresApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
         builder.UseSetting("Jwt:Key", TestJwtKey);
+        // Issuer and audience come from the git-ignored appsettings.json otherwise; keep the tests self-contained.
+        builder.UseSetting("Jwt:Issuer", "SamaipataTurismo");
+        builder.UseSetting("Jwt:Audience", "SamaipataTurismo");
         builder.UseSetting("ALLOWED_ORIGINS", SamaipataApiFactory.AllowedOrigin);
         builder.UseSetting("DEV_AUTH_BYPASS", "false");
         builder.UseSetting("REDIS_CONNECTION_STRING", string.Empty);
