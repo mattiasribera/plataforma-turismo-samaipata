@@ -1,0 +1,10 @@
+{
+  "api": {
+    "baseUrl": "/api",
+    "signalR": {
+      "carretera": "/hubs/carretera",
+      "live": "/hubs/live"
+    },
+    "grafana": ""
+  }
+}

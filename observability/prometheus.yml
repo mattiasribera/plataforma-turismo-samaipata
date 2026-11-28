@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 30s
+
+scrape_configs:
+  # ── .NET API Metrics ──────────────────────────────────
+  - job_name: 'samaipata-api'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['samaipata-api-dev:50629']
+        labels:
+          service: 'api'
+          environment: 'development'
+
+  # ── PostgreSQL Exporter ───────────────────────────────
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+        labels:
+          service: 'postgresql'
+
+  # ── Redis Exporter ────────────────────────────────────
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'redis'
+
+  # ── Node Exporter (Host Metrics) ─────────────────────
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          service: 'host'

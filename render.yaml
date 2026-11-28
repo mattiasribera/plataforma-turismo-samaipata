@@ -1,0 +1,50 @@
+# render.yaml — public demo API on Render (free plan).
+# Docs: https://render.com/docs/blueprint-spec
+#
+# The demo runs with DEMO_MODE=true: it seeds demo accounts and invented content and
+# refuses password/user changes. The database is an external Postgres with PostGIS (Neon).
+
+services:
+  - type: web
+    name: samaipata-demo-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: refactor/deuda-tecnica
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: DEMO_MODE
+        value: "true"
+
+      # postgres://user:password@host/db (Neon, PostGIS enabled). Set in the dashboard.
+      - key: DATABASE_URL
+        sync: false
+
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: SamaipataTurismo
+      - key: Jwt__Audience
+        value: SamaipataTurismo
+
+      # Comma-separated web and admin origins, e.g. https://samaipata-demo.vercel.app,https://samaipata-demo-admin.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+      # Optional. Without Cloudinary, media uploads are disabled; without OpenWeather, weather is mocked.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: OpenWeatherMap__ApiKey
+        sync: false

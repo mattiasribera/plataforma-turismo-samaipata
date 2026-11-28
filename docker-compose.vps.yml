@@ -1,0 +1,123 @@
+# ════════════════════════════════════════════════════════════
+# SamaipataTurismo — Docker Compose VPS (Tailscale + LAN)
+# ════════════════════════════════════════════════════════════
+# Servicios: API .NET 8 + PostgreSQL + Redis
+# Red: Acceso solo vía Tailscale o LAN local (UFW restringe)
+# Frontends: Web en Vercel, Admin en Cloudflare Pages
+#
+# Uso:
+#   docker compose -f docker-compose.vps.yml --env-file .env up -d --build
+#   docker compose -f docker-compose.vps.yml down --timeout 30
+# ════════════════════════════════════════════════════════════
+
+services:
+
+  # ── PostgreSQL 17 + PostGIS ──────────────────────────────
+  db:
+    image: postgis/postgis:17-3.4-alpine
+    container_name: samaipata-db
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set (database password)}
+      POSTGRES_DB: ${DATABASE_NAME:-SamaipataDB}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data_vps:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-SamaipataDB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-network
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: '1'
+
+  # ── Redis 7 for Distributed Cache ────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: samaipata-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save 60 100
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data_vps:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - samaipata-network
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: '0.5'
+
+  # ── API .NET 8 (CQRS + MediatR + SignalR) ──────────────
+  api:
+    build:
+      context: .
+      dockerfile: Samaipata.API/Dockerfile
+    container_name: samaipata-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "8081:8080"
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${DATABASE_NAME:-SamaipataDB};Username=${DATABASE_USER:-postgres};Password=${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set (database password)}
+      REDIS_CONNECTION_STRING: redis:6379
+      Jwt__Key: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (generate with openssl rand -base64 64)}
+      Jwt__Issuer: ${JWT_ISSUER:-SamaipataAPI}
+      Jwt__Audience: ${JWT_AUDIENCE:-SamaipataWeb}
+      Jwt__ExpiryHours: ${JWT_EXPIRY_HOURS:-24}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?ALLOWED_ORIGINS must be set (comma-separated https origins)}
+      RUN_MIGRATIONS: "true"
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY}
+      VAPID_SUBJECT: ${VAPID_SUBJECT}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - samaipata-network
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: '1'
+
+volumes:
+  postgres_data_vps:
+    driver: local
+  redis_data_vps:
+    driver: local
+
+networks:
+  samaipata-network:
+    driver: bridge

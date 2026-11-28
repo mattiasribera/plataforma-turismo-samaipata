@@ -1,0 +1,174 @@
+# ════════════════════════════════════════════════════════════
+# SamaipataTurismo — Docker Compose for Local Development
+# ════════════════════════════════════════════════════════════
+# Services: API (.NET 8), Web (Next.js 14), Admin (Vite), DB (PostgreSQL + PostGIS)
+# Ports: DB=5432, API=50629, Web=3000, Admin=5173
+#
+# Uso rápido:
+#   ./scripts/dev.sh up       → Levanta todo con hot-reload
+#   ./scripts/dev.sh down     → Detiene todo
+#   ./scripts/dev.sh logs     → Logs en vivo
+#   ./scripts/dev.sh rebuild  → Reconstruye imágenes
+#   lazydocker                → TUI para monitorear containers
+#
+# Los frontends arrancan sin esperar la API (Next.js/Vite manejan reconexión)
+# El hot-reload funciona via volúmenes montados + polling
+# ════════════════════════════════════════════════════════════
+
+services:
+
+  # ── PostgreSQL 17 + PostGIS ──────────────────────────────
+  db:
+    image: postgis/postgis:17-3.4-alpine
+    container_name: samaipata-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-admin}
+      POSTGRES_DB: ${DATABASE_NAME:-SamaipataDB}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d SamaipataDB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-network
+
+  # ── pgAdmin for Database Inspection ──────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: samaipata-pgadmin-dev
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@samaipata.gob.bo
+      PGADMIN_DEFAULT_PASSWORD: admin
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - samaipata-network
+
+  # ── API .NET 8 (Hot Reload with dotnet watch) ───────────
+  api:
+    build:
+      context: .
+      dockerfile: Samaipata.API/Dockerfile.dev
+    container_name: samaipata-api-dev
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "50629:50629"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Local-only: anonymous requests to protected endpoints run as SuperAdmin.
+      # The API refuses to start with this flag outside Development.
+      DEV_AUTH_BYPASS: "true"
+      ASPNETCORE_URLS: http://+:50629
+      ASPNETCORE_HTTP_PORTS: "50629"
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${DATABASE_NAME:-SamaipataDB};Username=${DATABASE_USER:-postgres};Password=${DATABASE_PASSWORD:-admin}
+      Jwt__Key: dev-secret-key-for-local-development-only
+      Jwt__Issuer: SamaipataAPI
+      Jwt__Audience: SamaipataWeb
+      Jwt__ExpiryHours: 24
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:50629,https://samaipata-admin.pages.dev}
+      RUN_MIGRATIONS: "true"
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+      DOTNET_WATCH: "true"
+    volumes:
+      - ./Samaipata.API:/app/Samaipata.API
+      - ./Samaipata.Core:/app/Samaipata.Core
+      - ./Samaipata.Infrastructure:/app/Samaipata.Infrastructure
+      - ./Samaipata.Application:/app/Samaipata.Application
+    networks:
+      - samaipata-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:50629/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Redis for Distributed Cache ─────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: samaipata-redis-dev
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save 60 100
+    volumes:
+      - redis_data:/data
+    networks:
+      - samaipata-network
+
+  # ── Frontend Turista (Next.js 14 with HMR) ───────────────
+  web:
+    build:
+      context: ./samaipata-web
+      dockerfile: Dockerfile.dev
+    container_name: samaipata-web-dev
+    restart: unless-stopped
+    # No espera API — Next.js maneja reconexión solo
+    ports:
+      - "0.0.0.0:3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://${HOST_LAN_IP:-localhost}:50629/api
+      API_INTERNAL_URL: http://api:50629/api
+      NEXT_PUBLIC_SITE_URL: http://${HOST_LAN_IP:-localhost}:3000
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./samaipata-web:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - samaipata-network
+
+  # ── Frontend Admin (Vite with HMR) ───────────────────────
+  admin:
+    build:
+      context: ./Samaipata.Admin
+      dockerfile: Dockerfile.dev
+    container_name: samaipata-admin-dev
+    restart: unless-stopped
+    # No espera API — Vite sirve SPA, llama API desde el cliente
+    ports:
+      - "0.0.0.0:5173:5173"
+    environment:
+      VITE_API_URL: http://${HOST_LAN_IP:-localhost}:50629/api
+      VITE_SIGNALR_URL: http://${HOST_LAN_IP:-localhost}:50629/hubs
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "1"
+      VITE_CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-dobx8qq5p}
+    volumes:
+      - ./Samaipata.Admin:/app
+      - /app/node_modules
+    networks:
+      - samaipata-network
+volumes:
+  postgres_data_dev:
+    driver: local
+  pgadmin_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  samaipata-network:
+    driver: bridge

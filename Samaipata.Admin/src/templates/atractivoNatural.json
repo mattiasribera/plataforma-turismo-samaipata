@@ -1,0 +1,83 @@
+{
+  "id": "atractivo-natural",
+  "tipo": "Atractivo",
+  "nombre": "Atractivo Natural",
+  "icono": "Mountain",
+  "descripcion": "Cascada, mirador, sendero, reserva natural, río",
+  "color": "emerald",
+  "defaults": {
+    "dificultad": "Media",
+    "requiereGuia": false,
+    "esPatrimonio": false,
+    "mejorEpoca": "Mayo a Octubre (época seca)",
+    "moneda": "BOB"
+  },
+  "campos": {
+    "nombre": {
+      "placeholder": "Ej: Cascada El Naranjal",
+      "requerido": true,
+      "ayuda": "Nombre oficial o conocido del lugar"
+    },
+    "descripcion": {
+      "placeholder": "Breve descripción de qué puede hacer el turista aquí",
+      "requerido": true,
+      "maxLength": 300,
+      "ayuda": "Aparecerá en las tarjetas de búsqueda. Máximo 300 caracteres."
+    },
+    "descripcionLarga": {
+      "placeholder": "Historia, flora/fauna, tips de visita, qué llevar...",
+      "requerido": false,
+      "ayuda": "Texto completo que aparecerá en la ficha del atractivo"
+    },
+    "dificultad": {
+      "tipo": "select",
+      "opciones": ["Baja", "Media", "Alta"],
+      "requerido": true,
+      "ayuda": "Baja: caminata plana. Media: subidas moderadas. Alta: trekking exigente."
+    },
+    "tiempoVisitaMinutos": {
+      "placeholder": "Ej: 120",
+      "requerido": true,
+      "ayuda": "Tiempo promedio de visita en minutos"
+    },
+    "altitudMetros": {
+      "placeholder": "Ej: 1850",
+      "requerido": false,
+      "ayuda": "Altitud sobre el nivel del mar"
+    },
+    "mejorEpoca": {
+      "placeholder": "Ej: Mayo a Octubre (seco)",
+      "requerido": false,
+      "ayuda": "¿Cuándo es mejor visitar?"
+    },
+    "precioAproximado": {
+      "placeholder": "Ej: 15",
+      "requerido": false,
+      "ayuda": "Precio de entrada en Bolivianos. 0 si es gratuito."
+    },
+    "requiereGuia": {
+      "tipo": "boolean",
+      "default": false,
+      "ayuda": "¿El visitante necesita un guía para acceder?"
+    },
+    "whatsApp": {
+      "placeholder": "+591 7XXXXXXX",
+      "requerido": false,
+      "ayuda": "WhatsApp del encargado o administrador del lugar"
+    },
+    "direccion": {
+      "placeholder": "Ej: A 3km del centro, tomar desvío a la izquierda",
+      "requerido": false,
+      "ayuda": "Referencia de cómo llegar"
+    },
+    "latitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "longitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "fotos": {
+      "tipo": "imagenes",
+      "min": 1,
+      "max": 10,
+      "requerido": true,
+      "ayuda": "Mínimo 1 foto. La primera será la imagen principal."
+    }
+  }
+}

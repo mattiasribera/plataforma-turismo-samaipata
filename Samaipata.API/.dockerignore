@@ -1,0 +1,16 @@
+**/.git
+**/.vs
+**/.idea
+**/bin
+**/obj
+**/node_modules
+**/.env
+**/.env.*
+**/*.db
+**/wwwroot/uploads
+**/tmp_build
+**/Samaipata.Tests
+**/docs
+**/*.md
+**/samaipata-web
+**/Samaipata.Admin

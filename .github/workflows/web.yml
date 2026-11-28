@@ -1,0 +1,46 @@
+name: Web (Next.js) CI
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'samaipata-web/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'samaipata-web/**'
+      - '.github/workflows/web.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: samaipata-web
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # Build-time public config; dummy values keep `next build` offline-safe.
+      NEXT_PUBLIC_API_URL: 'http://127.0.0.1:9/api'
+      NEXT_PUBLIC_SITE_URL: 'https://example.invalid'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        # Matches node:20-alpine used by samaipata-web/Dockerfile*.
+        node-version: '20'
+        cache: npm
+        cache-dependency-path: samaipata-web/package-lock.json
+    # The root package.json declares samaipata-web as an npm workspace without a
+    # root lockfile; --workspaces=false installs from samaipata-web/package-lock.json.
+    - name: Install dependencies
+      run: npm ci --workspaces=false
+    - name: Lint
+      run: npm run lint
+    - name: Typecheck
+      run: npm run typecheck
+    - name: Unit tests
+      run: npm run test:unit
+    - name: Build
+      run: npm run build

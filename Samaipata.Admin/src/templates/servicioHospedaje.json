@@ -1,0 +1,81 @@
+{
+  "id": "servicio-hospedaje",
+  "tipo": "Servicio",
+  "nombre": "Hospedaje",
+  "icono": "Bed",
+  "descripcion": "Hotel, hostal, cabaña, alojamiento familiar, camping",
+  "color": "blue",
+  "defaults": {
+    "moneda": "BOB",
+    "aceptaMascotas": false,
+    "opcionesVeganas": false
+  },
+  "campos": {
+    "nombre": {
+      "placeholder": "Ej: Hostal Los Arrayanes",
+      "requerido": true,
+      "ayuda": "Nombre del hospedaje"
+    },
+    "descripcion": {
+      "placeholder": "Tipo de alojamiento, ambiente, servicios incluidos...",
+      "requerido": true,
+      "maxLength": 300,
+      "ayuda": "Breve descripción del hospedaje"
+    },
+    "subcategoria": {
+      "tipo": "select",
+      "opciones": ["Hotel", "Hostal", "Cabaña", "Alojamiento Familiar", "Camping", "Airbnb"],
+      "requerido": true,
+      "ayuda": "Tipo de alojamiento"
+    },
+    "precioDesde": {
+      "placeholder": "Ej: 80",
+      "requerido": true,
+      "ayuda": "Precio por noche más bajo en Bolivianos"
+    },
+    "precioHasta": {
+      "placeholder": "Ej: 350",
+      "requerido": false,
+      "ayuda": "Precio por noche más alto en Bolivianos"
+    },
+    "capacidad": {
+      "placeholder": "Ej: 20",
+      "requerido": false,
+      "ayuda": "Número total de huéspedes que puede alojar"
+    },
+    "aceptaMascotas": {
+      "tipo": "boolean",
+      "default": false,
+      "ayuda": "¿Permite mascotas?"
+    },
+    "idiomas": {
+      "placeholder": "Ej: Español, Inglés",
+      "requerido": false,
+      "ayuda": "Idiomas que habla el personal"
+    },
+    "whatsApp": {
+      "placeholder": "+591 7XXXXXXX",
+      "requerido": true,
+      "ayuda": "WhatsApp para reservas"
+    },
+    "telefono": {
+      "placeholder": "+591 3XXXXXXX",
+      "requerido": false,
+      "ayuda": "Teléfono fijo si tiene"
+    },
+    "direccion": {
+      "placeholder": "Ej: Calle Bolívar #12, esquina Sucre",
+      "requerido": false,
+      "ayuda": "Dirección o referencia"
+    },
+    "latitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "longitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "fotos": {
+      "tipo": "imagenes",
+      "min": 1,
+      "max": 8,
+      "requerido": true,
+      "ayuda": "Mínimo 1 foto. Incluye fotos de habitaciones y áreas comunes."
+    }
+  }
+}

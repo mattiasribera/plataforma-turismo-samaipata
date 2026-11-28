@@ -1,0 +1,42 @@
+name: Admin (Vite) CI
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'Samaipata.Admin/**'
+      - '.github/workflows/admin.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'Samaipata.Admin/**'
+      - '.github/workflows/admin.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Samaipata.Admin
+    env:
+      # Build-time public config; dummy value keeps `vite build` offline-safe.
+      VITE_API_URL: 'http://127.0.0.1:9/api'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        # Matches node:20-alpine used by Samaipata.Admin/Dockerfile*.
+        node-version: '20'
+        cache: npm
+        cache-dependency-path: Samaipata.Admin/package-lock.json
+    - name: Install dependencies
+      run: npm ci
+    # Ratchets fail when the error count rises above lint-baseline.json /
+    # typecheck-baseline.json; lower the baselines as errors get fixed.
+    - name: Lint (ratchet)
+      run: npm run lint:ratchet
+    - name: Typecheck (ratchet)
+      run: npm run typecheck:ratchet
+    - name: Build
+      run: npm run build

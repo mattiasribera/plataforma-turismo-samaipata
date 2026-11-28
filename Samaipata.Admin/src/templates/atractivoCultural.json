@@ -1,0 +1,88 @@
+{
+  "id": "atractivo-cultural",
+  "tipo": "Atractivo",
+  "nombre": "Atractivo Cultural / Histórico",
+  "icono": "Landmark",
+  "descripcion": "Sitio arqueológico, museo, ruina, iglesia, monumento",
+  "color": "purple",
+  "defaults": {
+    "dificultad": "Baja",
+    "requiereGuia": true,
+    "esPatrimonio": true,
+    "mejorEpoca": "Todo el año",
+    "moneda": "BOB"
+  },
+  "campos": {
+    "nombre": {
+      "placeholder": "Ej: Fuerte de Samaipata",
+      "requerido": true,
+      "ayuda": "Nombre oficial del sitio"
+    },
+    "descripcion": {
+      "placeholder": "Breve descripción histórica o cultural del lugar",
+      "requerido": true,
+      "maxLength": 300,
+      "ayuda": "Aparecerá en las tarjetas de búsqueda. Máximo 300 caracteres."
+    },
+    "descripcionLarga": {
+      "placeholder": "Historia, importancia cultural, qué ver, datos curiosos...",
+      "requerido": false,
+      "ayuda": "Texto completo para la ficha del atractivo"
+    },
+    "dificultad": {
+      "tipo": "select",
+      "opciones": ["Baja", "Media", "Alta"],
+      "requerido": true,
+      "ayuda": "Generalmente Baja para sitios culturales accesibles"
+    },
+    "tiempoVisitaMinutos": {
+      "placeholder": "Ej: 90",
+      "requerido": true,
+      "ayuda": "Tiempo promedio de visita en minutos"
+    },
+    "altitudMetros": {
+      "placeholder": "Ej: 1900",
+      "requerido": false,
+      "ayuda": "Altitud sobre el nivel del mar"
+    },
+    "mejorEpoca": {
+      "placeholder": "Ej: Todo el año (evitar lluvias fuertes)",
+      "requerido": false,
+      "ayuda": "¿Cuándo es mejor visitar?"
+    },
+    "precioAproximado": {
+      "placeholder": "Ej: 30",
+      "requerido": true,
+      "ayuda": "Precio de entrada en Bolivianos. Para extranjeros puede ser mayor."
+    },
+    "requiereGuia": {
+      "tipo": "boolean",
+      "default": true,
+      "ayuda": "Sitios culturales usualmente requieren guía autorizado"
+    },
+    "esPatrimonio": {
+      "tipo": "boolean",
+      "default": true,
+      "ayuda": "¿Es Patrimonio Cultural (UNESCO, estatal)?"
+    },
+    "whatsApp": {
+      "placeholder": "+591 7XXXXXXX",
+      "requerido": false,
+      "ayuda": "WhatsApp del centro de atención o guías"
+    },
+    "direccion": {
+      "placeholder": "Ej: Km 3 de la carretera a El Fuerte",
+      "requerido": false,
+      "ayuda": "Referencia de cómo llegar"
+    },
+    "latitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "longitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "fotos": {
+      "tipo": "imagenes",
+      "min": 1,
+      "max": 10,
+      "requerido": true,
+      "ayuda": "Mínimo 1 foto. La primera será la imagen principal."
+    }
+  }
+}

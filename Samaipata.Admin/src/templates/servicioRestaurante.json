@@ -1,0 +1,81 @@
+{
+  "id": "servicio-restaurante",
+  "tipo": "Servicio",
+  "nombre": "Restaurante / Cafetería",
+  "icono": "UtensilsCrossed",
+  "descripcion": "Restaurante, cafetería, bar, parrillada, comida local",
+  "color": "orange",
+  "defaults": {
+    "moneda": "BOB",
+    "aceptaMascotas": false,
+    "opcionesVeganas": false
+  },
+  "campos": {
+    "nombre": {
+      "placeholder": "Ej: Restaurante El Fogón",
+      "requerido": true,
+      "ayuda": "Nombre del negocio"
+    },
+    "descripcion": {
+      "placeholder": "Tipo de comida, ambiente, especialidades...",
+      "requerido": true,
+      "maxLength": 300,
+      "ayuda": "Breve descripción del restaurante"
+    },
+    "subcategoria": {
+      "tipo": "select",
+      "opciones": ["Restaurante", "Cafetería", "Bar", "Parrillada", "Comida Rápida", "Panadería"],
+      "requerido": true,
+      "ayuda": "Tipo de establecimiento"
+    },
+    "precioDesde": {
+      "placeholder": "Ej: 25",
+      "requerido": false,
+      "ayuda": "Precio mínimo del menú en Bolivianos"
+    },
+    "precioHasta": {
+      "placeholder": "Ej: 80",
+      "requerido": false,
+      "ayuda": "Precio máximo del menú en Bolivianos"
+    },
+    "opcionesVeganas": {
+      "tipo": "boolean",
+      "default": false,
+      "ayuda": "¿Ofrece opciones vegetarianas/veganas?"
+    },
+    "aceptaMascotas": {
+      "tipo": "boolean",
+      "default": false,
+      "ayuda": "¿Permite el ingreso de mascotas?"
+    },
+    "capacidad": {
+      "placeholder": "Ej: 30",
+      "requerido": false,
+      "ayuda": "Capacidad aproximada de personas"
+    },
+    "whatsApp": {
+      "placeholder": "+591 7XXXXXXX",
+      "requerido": true,
+      "ayuda": "WhatsApp para reservas o consultas"
+    },
+    "telefono": {
+      "placeholder": "+591 3XXXXXXX",
+      "requerido": false,
+      "ayuda": "Teléfono fijo si tiene"
+    },
+    "direccion": {
+      "placeholder": "Ej: Calle Principal #45, frente a la plaza",
+      "requerido": false,
+      "ayuda": "Dirección o referencia"
+    },
+    "latitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "longitud": { "requerido": true, "ayuda": "Haz click en el mapa" },
+    "fotos": {
+      "tipo": "imagenes",
+      "min": 1,
+      "max": 5,
+      "requerido": true,
+      "ayuda": "Mínimo 1 foto del local o platos"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+name: .NET Build and Test
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'Samaipata.API/**'
+      - 'Samaipata.Application/**'
+      - 'Samaipata.Core/**'
+      - 'Samaipata.Infrastructure/**'
+      - 'Samaipata.Tests/**'
+      - 'Samaipata.sln'
+      - '.github/workflows/dotnet.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'Samaipata.API/**'
+      - 'Samaipata.Application/**'
+      - 'Samaipata.Core/**'
+      - 'Samaipata.Infrastructure/**'
+      - 'Samaipata.Tests/**'
+      - 'Samaipata.sln'
+      - '.github/workflows/dotnet.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Throwaway PostGIS for the [PostgresFact] tests (skipped when SAMAIPATA_TEST_POSTGRES is unset).
+    # Same image as local runs; the tests require a database named samaipata_test*.
+    services:
+      postgres:
+        image: postgis/postgis:17-3.4-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: samaipata_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d samaipata_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+    - name: Restore dependencies
+      run: dotnet restore
+    - name: Build
+      run: dotnet build --no-restore --configuration Release
+    # Fails when the EF model changed without a matching migration.
+    # No database is needed; the design-time factory falls back to a dummy connection.
+    - name: Install dotnet-ef
+      run: dotnet tool install --global dotnet-ef --version 8.0.*
+    - name: Check for pending EF model changes
+      run: >-
+        dotnet ef migrations has-pending-model-changes
+        --project Samaipata.Infrastructure
+        --startup-project Samaipata.API
+        --configuration Release
+        --no-build
+    # Tests tagged Category=LiveServer call a running API at localhost:50629
+    # and cannot pass in CI; run them locally against the dev stack.
+    - name: Run tests
+      env:
+        SAMAIPATA_TEST_POSTGRES: Host=localhost;Port=5432;Database=samaipata_test;Username=postgres;Password=test
+      run: dotnet test --no-build --configuration Release --verbosity normal --filter "Category!=LiveServer"

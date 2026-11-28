@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════════════
+# SamaipataTurismo — Docker Cleanup Systemd Service
+# ═══════════════════════════════════════════════════════════════════
+# Se ejecuta semanalmente vía docker-cleanup.timer
+#
+# Instalación:
+#   sudo cp scripts/docker-cleanup.service /etc/systemd/system/
+#   sudo cp scripts/docker-cleanup.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable docker-cleanup.timer
+#   sudo systemctl start docker-cleanup.timer
+# ═══════════════════════════════════════════════════════════════════
+
+[Unit]
+Description=Samaipata Docker Cleanup — prune stopped containers, unused images and volumes
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker system prune -f --volumes
+ExecStartPost=/usr/bin/docker builder prune -f
+StandardOutput=journal

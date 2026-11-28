@@ -1,0 +1,56 @@
+{
+  "Navbar": {
+    "inicio": "Home",
+    "atractivos": "Treasures",
+    "servicios": "Hospitality",
+    "noticias": "News",
+    "mapa": "Explore Map",
+    "buscar": "Search...",
+    "shortcut": "Search",
+    "logoLabel": "Samaipata Turismo — Home"
+  },
+  "Home": {
+    "hero": {
+      "title": "Samaipata",
+      "subtitle": "The charm of the Andean valleys"
+    },
+    "secciones": {
+      "atractivos": "Treasures to Discover",
+      "servicios": "Flavor & Rest",
+      "datosUtiles": "Useful Info"
+    }
+  },
+  "Common": {
+    "verMas": "See more",
+    "verTodos": "See all",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "offline": "Offline Mode — Showing cached data",
+    "reintentar": "Retry",
+    "cerrar": "Close"
+  },
+  "Filtros": {
+    "ordenar": "Sort by",
+    "filtrar": "Filter",
+    "categoria": "Category",
+    "todos": "All"
+  },
+  "LeadPopup": {
+    "title": "Discover the Secret Samaipata",
+    "description": "Get our exclusive guide to hidden gems, secret routes, and local events that only locals know about.",
+    "placeholder": "your@email.com",
+    "submit": "Send Free Guide",
+    "success": "Done!",
+    "successMsg": "Check your inbox. We await you in Samaipata.",
+    "noSpam": "No spam. Only valuable content. Unsubscribe anytime."
+  },
+  "NotFound": {
+    "badge": "Error 404",
+    "title": "Looks like you got lost in the mountains",
+    "description": "The page you are looking for does not exist or has been moved. Just like on the trails of El Fuerte, sometimes it is best to head back to the start.",
+    "home": "Back to home",
+    "atractivos": "See attractions",
+    "mapa": "Explore the map",
+    "imageAlt": "Samaipata mountain landscape"
+  }
+}

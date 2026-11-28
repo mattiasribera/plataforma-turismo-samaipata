@@ -1,0 +1,143 @@
+# ════════════════════════════════════════════════════════════
+# SamaipataTurismo — Docker Compose Full LAN Stack
+# ════════════════════════════════════════════════════════════
+# Todos los servicios: API + PostgreSQL + Redis + Web + Admin
+# Frontends visibles desde cualquier dispositivo en la LAN.
+#
+# Uso:
+#   LAN_IP=192.168.1.X docker compose -f docker-compose.lan.yml up -d --build
+#   o usar ./scripts/start-lan.sh (detecta IP automáticamente)
+# ════════════════════════════════════════════════════════════
+
+services:
+
+  # ── PostgreSQL 17 + PostGIS ──────────────────────────────
+  db:
+    image: postgis/postgis:17-3.4-alpine
+    container_name: samaipata-db-lan
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set (database password)}
+      POSTGRES_DB: ${DATABASE_NAME:-SamaipataDB}
+    volumes:
+      - postgres_data_lan:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-SamaipataDB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-network
+
+  # ── Redis 7 for Distributed Cache ────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: samaipata-redis-lan
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save 60 100
+    volumes:
+      - redis_data_lan:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - samaipata-network
+
+  # ── API .NET 8 ─────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Samaipata.API/Dockerfile
+    container_name: samaipata-api-lan
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${DATABASE_NAME:-SamaipataDB};Username=${DATABASE_USER:-postgres};Password=${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set (database password)}
+      REDIS_CONNECTION_STRING: redis:6379
+      Jwt__Key: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (generate with openssl rand -base64 64)}
+      Jwt__Issuer: ${JWT_ISSUER:-SamaipataAPI}
+      Jwt__Audience: ${JWT_AUDIENCE:-SamaipataWeb}
+      Jwt__ExpiryHours: ${JWT_EXPIRY_HOURS:-24}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
+      RUN_MIGRATIONS: "true"
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - samaipata-network
+
+  # ── Frontend Web (Next.js 14 SSR) ──────────────────────
+  web:
+    build:
+      context: ./samaipata-web
+      dockerfile: Dockerfile.prod
+      args:
+        NEXT_PUBLIC_API_URL: http://${LAN_IP:-localhost}:8080/api
+        NEXT_PUBLIC_SITE_URL: http://${LAN_IP:-localhost}:3000
+    container_name: samaipata-web-lan
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://${LAN_IP:-localhost}:8080/api
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000 > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - samaipata-network
+
+  # ── Frontend Admin (Vite + React 19 + Nginx) ──────────
+  admin:
+    build:
+      context: ./Samaipata.Admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://${LAN_IP:-localhost}:8080/api
+    container_name: samaipata-admin-lan
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    networks:
+      - samaipata-network
+
+volumes:
+  postgres_data_lan:
+    driver: local
+  redis_data_lan:
+    driver: local
+
+networks:
+  samaipata-network:
+    driver: bridge

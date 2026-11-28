@@ -1,0 +1,125 @@
+# ═════════════════════════════════════════════════════════════
+# SamaipataTurismo — Docker Compose para Testing E2E
+# ═════════════════════════════════════════════════════════════
+# Servicios aislados para tests de Playwright
+# ═════════════════════════════════════════════════════════════
+
+services:
+
+  # ── PostgreSQL 15 + PostGIS para Testing ─────────────────────
+  db:
+    image: postgis/postgis:15-3.4-alpine
+    container_name: samaipata-db-e2e
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: e2e-test-password
+      POSTGRES_DB: samaipata_e2e
+    ports:
+      - "5433:5432"  # Puerto diferente para evitar conflictos
+    volumes:
+      - postgres_e2e_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d samaipata_e2e"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-e2e-network
+
+  # ── API .NET 8 para Testing ─────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Samaipata.API/Dockerfile
+    container_name: samaipata-api-e2e
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8080"  # Puerto diferente para evitar conflictos
+    environment:
+      ASPNETCORE_ENVIRONMENT: Testing
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=samaipata_e2e;Username=postgres;Password=e2e-test-password
+      Jwt__Key: e2e-test-secret-key-change-in-production-minimum-32-chars-long
+      Jwt__Issuer: SamaipataAPI-E2E
+      Jwt__Audience: SamaipataWeb-E2E
+      Jwt__ExpiryHours: 1
+      ALLOWED_ORIGINS: http://localhost:3001,http://localhost:5174
+      RUN_MIGRATIONS: "true"
+      # Credenciales de testing para Cloudinary (usar modo mock o cuenta de testing)
+      CLOUDINARY_CLOUD_NAME: e2e-test-cloud
+      CLOUDINARY_API_KEY: e2e-test-key
+      CLOUDINARY_API_SECRET: e2e-test-secret
+      OPENWEATHER_API_KEY: e2e-test-weather-key
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - samaipata-e2e-network
+
+  # ── Frontend Turista (Next.js 14) para Testing ───────────────
+  web:
+    build:
+      context: ./samaipata-web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8081/api}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3001}
+    container_name: samaipata-web-e2e
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3001:3000"  # Puerto diferente para evitar conflictos
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8081/api}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3001}
+      NODE_ENV: development  # Usar development para testing con sourcemaps, etc.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000 > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - samaipata-e2e-network
+
+  # ── Frontend Admin (Vite + React 19) para Testing ────────────
+  admin:
+    build:
+      context: ./Samaipata.Admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8081/api
+    container_name: samaipata-admin-e2e
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5174:80"  # Puerto diferente para evitar conflictos
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80 > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-e2e-network
+
+volumes:
+  postgres_e2e_data:
+    driver: local
+
+networks:
+  samaipata-e2e-network:
+    driver: bridge

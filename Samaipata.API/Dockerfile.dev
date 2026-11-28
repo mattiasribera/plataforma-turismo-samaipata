@@ -1,0 +1,31 @@
+# ════════════════════════════════════════════════════════════
+# Samaipata.API — Dockerfile for Development (Hot Reload)
+# ════════════════════════════════════════════════════════════
+# Uses dotnet watch for hot reload during development
+# Mount source code as volumes for instant code changes
+# Port: 50629
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS base
+WORKDIR /src
+
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+EXPOSE 50629
+
+FROM base AS development
+WORKDIR /app
+
+COPY Samaipata.API/Samaipata.API.csproj ./Samaipata.API/
+COPY Samaipata.Core/Samaipata.Core.csproj ./Samaipata.Core/
+COPY Samaipata.Infrastructure/Samaipata.Infrastructure.csproj ./Samaipata.Infrastructure/
+RUN dotnet restore ./Samaipata.API/Samaipata.API.csproj
+
+COPY . .
+
+WORKDIR /app/Samaipata.API
+
+ENV ASPNETCORE_ENVIRONMENT=Development
+
+RUN mkdir -p /app/Samaipata.API/wwwroot/uploads/thumbs
+
+ENTRYPOINT ["dotnet", "watch", "-v", "run", "--project", "Samaipata.API.csproj", "--no-restore"]

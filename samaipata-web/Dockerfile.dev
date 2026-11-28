@@ -1,0 +1,22 @@
+# ════════════════════════════════════════════════════════════
+# samaipata-web — Dockerfile for Development (Hot Reload)
+# ════════════════════════════════════════════════════════════
+# Next.js dev server with HMR enabled
+# Mount source code as volumes for instant code changes
+# Port: 3000
+
+FROM node:20-alpine AS base
+WORKDIR /app
+RUN apk add --no-cache libc6-compat
+
+FROM base AS development
+RUN npm install -g pnpm@9
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile || pnpm install
+
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+EXPOSE 3000
+
+CMD ["pnpm", "run", "dev"]

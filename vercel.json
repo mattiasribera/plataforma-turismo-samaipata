@@ -1,0 +1,9 @@
+{
+  "buildCommand": "cd samaipata-web && npm install && npm run build",
+  "outputDirectory": "samaipata-web/.next",
+  "installCommand": "cd samaipata-web && npm install",
+  "env": {
+    "NEXT_PUBLIC_API_URL": "https://api.visita-samaipata.me/api",
+    "NEXT_PUBLIC_SIGNALR_URL": "https://api.visita-samaipata.me/hubs"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "annotations": {
+    "list": [{ "builtIn": 1, "datasource": "-- Grafana --", "enable": true, "hide": true, "name": "Annotations & Alerts", "type": "dashboard" }]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 1.5 },
+            { "color": "red", "value": 2.5 }
+          ]},
+          "mappings": [
+            { "options": { "1": { "color": "green", "index": 0, "text": "Abierto" } }, "type": "value" },
+            { "options": { "2": { "color": "yellow", "index": 1, "text": "Precaución" } }, "type": "value" },
+            { "options": { "3": { "color": "red", "index": 2, "text": "Cerrado" } }, "type": "value" }
+          ]
+        }
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "Nivel de Alerta Vial",
+      "type": "stat",
+      "targets": [{
+        "expr": "samaipata_road_alert_level",
+        "legendFormat": "{{zona}}"
+      }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "percentunit" },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 6, "y": 0 },
+      "id": 2,
+      "title": "Tasa de Aciertos Cache Redis",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]))", "legendFormat": "Hit Rate %" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "id": 3,
+      "title": "Keys Evictadas Redis",
+      "type": "timeseries",
+      "targets": [{
+        "expr": "rate(redis_evicted_keys_total[5m])",
+        "legendFormat": "Evictions/sec"
+      }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 6 },
+      "id": 4,
+      "title": "Uso de Memoria Redis",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "redis_memory_used_bytes", "legendFormat": "Used" },
+        { "expr": "redis_memory_max_bytes", "legendFormat": "Max (128MB)" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 6 },
+      "id": 5,
+      "title": "Clients Conectados Redis",
+      "type": "timeseries",
+      "targets": [{
+        "expr": "redis_connected_clients",
+        "legendFormat": "Clients"
+      }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 6 },
+      "id": 6,
+      "title": "Búsquedas Fallidas (Top Queries)",
+      "type": "timeseries",
+      "targets": [{
+        "expr": "topk(10, rate(samaipata_failed_searches_total[15m]))",
+        "legendFormat": "{{query}}"
+      }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "id": 7,
+      "title": "Búsquedas Fallidas — Gráfico de Barras",
+      "type": "barchart",
+      "targets": [{
+        "expr": "topk(10, increase(samaipata_failed_searches_total[1h]))",
+        "legendFormat": "{{query}}"
+      }],
+      "options": { "orientation": "horizontal" }
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "id": 8,
+      "title": "Conexiones PostgreSQL Activas",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "pg_stat_activity_count{state=\"active\"}", "legendFormat": "Active" },
+        { "expr": "pg_stat_activity_count{state=\"idle\"}", "legendFormat": "Idle" },
+        { "expr": "pg_stat_activity_count{state=\"idle in transaction\"}", "legendFormat": "Idle in Tx" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "custom": { "lineWidth": 2 }, "unit": "s" },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 20 },
+      "id": 9,
+      "title": "Consultas Lentas (> 100ms)",
+      "type": "timeseries",
+      "targets": [{
+        "expr": "topk(5, rate(pg_stat_statements_seconds_total[5m]))",
+        "legendFormat": "{{datname}}/{{queryid}}"
+      }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "default" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 5000 }, { "color": "red", "value": 10000 }] }
+        }
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 20 },
+      "id": 10,
+      "title": "Tuplas Muertas (Bloat de Tablas)",
+      "type": "table",
+      "targets": [{
+        "expr": "pg_stat_user_tables_n_dead_tup",
+        "legendFormat": "{{relname}}"
+      }],
+      "fieldConfig": { "defaults": { "custom": { "align": "auto" } } }
+    }
+  ],
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["samaipata", "cache", "carretera", "database"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Samaipata — Carretera, Cache & DB",
+  "uid": "carretera-cache",
+  "version": 2
+}

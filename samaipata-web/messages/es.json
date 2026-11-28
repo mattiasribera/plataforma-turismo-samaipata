@@ -1,0 +1,56 @@
+{
+  "Navbar": {
+    "inicio": "Inicio",
+    "atractivos": "Tesoros",
+    "servicios": "Hospitalidad",
+    "noticias": "Noticias",
+    "mapa": "Explorar Mapa",
+    "buscar": "Buscar...",
+    "shortcut": "Buscar",
+    "logoLabel": "Samaipata Turismo — Inicio"
+  },
+  "Home": {
+    "hero": {
+      "title": "Samaipata",
+      "subtitle": "El encanto de los valles cruceños"
+    },
+    "secciones": {
+      "atractivos": "Tesoros por Descubrir",
+      "servicios": "Sabor y Descanso",
+      "datosUtiles": "Datos Útiles"
+    }
+  },
+  "Common": {
+    "verMas": "Ver más",
+    "verTodos": "Ver todos",
+    "loading": "Cargando...",
+    "error": "Algo salió mal",
+    "offline": "Modo Offline — Mostrando datos guardados en caché",
+    "reintentar": "Reintentar",
+    "cerrar": "Cerrar"
+  },
+  "Filtros": {
+    "ordenar": "Ordenar por",
+    "filtrar": "Filtrar",
+    "categoria": "Categoría",
+    "todos": "Todos"
+  },
+  "LeadPopup": {
+    "title": "Descubre la Samaipata Secreta",
+    "description": "Recibe nuestra guía exclusiva de lugares ocultos, rutas secretas y eventos locales que solo los locales conocen.",
+    "placeholder": "tu@correo.com",
+    "submit": "Enviar Guía Gratis",
+    "success": "¡Listo!",
+    "successMsg": "Revisa tu correo. Te esperamos en Samaipata.",
+    "noSpam": "Sin spam. Solo contenido valioso. Puedes darte de baja cuando quieras."
+  },
+  "NotFound": {
+    "badge": "Error 404",
+    "title": "Parece que se ha perdido en las montañas",
+    "description": "La página que busca no existe o fue movida. Como en los senderos de El Fuerte, a veces conviene volver al inicio.",
+    "home": "Volver al inicio",
+    "atractivos": "Ver atractivos",
+    "mapa": "Explorar el mapa",
+    "imageAlt": "Paisaje de montañas de Samaipata"
+  }
+}

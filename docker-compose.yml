@@ -1,0 +1,129 @@
+# ════════════════════════════════════════════════════════════
+# SamaipataTurismo — Docker Compose Orquestador Maestro
+# ════════════════════════════════════════════════════════════
+# 4 servicios conectados en red interna
+#
+# Uso rápido:
+#   ./start-ecosystem.sh    → Levantar todo y verificar salud
+#   docker compose up -d    → Levantar todo
+#   docker compose down     → Parar todo
+#   docker compose logs -f  → Ver logs de todos los servicios
+#   docker compose ps       → Ver estado
+# ════════════════════════════════════════════════════════════
+
+services:
+
+  # ── PostgreSQL 17 + PostGIS ──────────────────────────────
+  db:
+    image: postgis/postgis:17-3.4-alpine
+    container_name: samaipata-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set (database password)}
+      POSTGRES_DB: ${DATABASE_NAME:-SamaipataDB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d SamaipataDB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-network
+
+  # ── API .NET 8 (CQRS + MediatR + SignalR) ──────────────
+  api:
+    build:
+      context: .
+      dockerfile: Samaipata.API/Dockerfile
+    container_name: samaipata-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${DATABASE_NAME:-SamaipataDB};Username=${DATABASE_USER:-postgres};Password=${DATABASE_PASSWORD:?DATABASE_PASSWORD must be set (database password)}
+      Jwt__Key: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set (generate with openssl rand -base64 64)}
+      Jwt__Issuer: ${JWT_ISSUER:-SamaipataAPI}
+      Jwt__Audience: ${JWT_AUDIENCE:-SamaipataWeb}
+      Jwt__ExpiryHours: ${JWT_EXPIRY_HOURS:-24}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
+      RUN_MIGRATIONS: "true"
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - samaipata-network
+
+  # ── Frontend Turista (Next.js 14 SSR) ──────────────────
+  web:
+    build:
+      context: ./samaipata-web
+      dockerfile: Dockerfile
+    container_name: samaipata-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+      API_INTERNAL_URL: http://api:8080/api
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000 > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - samaipata-network
+
+  # ── Frontend Admin (Vite + React 19 + Nginx) ───────────
+  admin:
+    build:
+      context: ./Samaipata.Admin
+      dockerfile: Dockerfile
+    container_name: samaipata-admin
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80 > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - samaipata-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  samaipata-network:
+    driver: bridge

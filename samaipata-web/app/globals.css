@@ -1,0 +1,549 @@
+@import "tailwindcss";
+/* Road data files (multi-MB GeoJSON) hold no class names; scanning them cost ~86 s per compile. */
+@source not "../data";
+
+/* MapLibre GL CSS - Required for map rendering */
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+@theme {
+  /* Colors - mapped from tailwind.config.ts */
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-vibe-adventure: hsl(var(--vibe-adventure));
+  --color-vibe-romance: hsl(var(--vibe-romance));
+  --color-vibe-culture: hsl(var(--vibe-culture));
+  --color-vibe-accent: hsl(var(--vibe-accent));
+
+  /* Semantic surface colors */
+  --color-surface: hsl(var(--background));
+  --color-surface-elevated: hsl(var(--card));
+  --color-surface-overlay: hsl(var(--popover));
+
+  /* Feedback / status colors */
+  --color-feedback-success: hsl(var(--vibe-adventure));
+  --color-feedback-warning: hsl(var(--vibe-culture));
+  --color-feedback-error: hsl(var(--destructive));
+  --color-feedback-info: hsl(217 91% 60%);
+
+  /* Category vibes (extended) */
+  --color-vibe-heritage: hsl(var(--vibe-heritage));
+  --color-vibe-nature: hsl(var(--vibe-nature));
+  --color-vibe-adventure-cat: hsl(var(--vibe-adventure-cat));
+
+  /* Road status */
+  --color-road-open: hsl(var(--road-open));
+  --color-road-caution: hsl(var(--road-caution));
+  --color-road-closed: hsl(var(--road-closed));
+
+  /* Brand colors */
+  --color-brand-whatsapp: #25D366;
+  --color-brand-whatsapp-hover: #20BD5A;
+
+  /* Dark / light surfaces */
+  --color-surface-dark: hsl(var(--surface-dark));
+  --color-surface-light: hsl(var(--surface-light));
+
+  /* Z-index scale */
+  --z-base: 0;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+  --z-navbar: 100;
+
+
+  /* --- Primary — "Musgo y Montaña" Emerald --- */
+  --color-samaipata-primary: #059669;
+  --color-samaipata-primary-fixed: #34d399;
+  --color-samaipata-primary-dim: #d1fae5;
+  --color-samaipata-on-primary: #ffffff;
+  --color-samaipata-on-primary-fixed: #002111;
+  --color-samaipata-on-primary-fixed-variant: #005231;
+  --color-samaipata-primary-container: #047857;
+  --color-samaipata-on-primary-container: #ffffff;
+  --color-samaipata-surface-tint: #059669;
+  --color-samaipata-inverse-primary: #006d43;
+
+  /* Neon accents — glow effects */
+  --color-neon-emerald: #34d399;
+  --color-neon-amber: #fbbf24;
+  --color-neon-rose: #f43f5e;
+
+  /* Secondary — "Amber/Gold" Servicios, gastronomía, sol */
+  --color-samaipata-secondary: #fff9ef;
+  --color-samaipata-secondary-fixed: #ffe16d;
+  --color-samaipata-secondary-fixed-dim: #e9c400;
+  --color-samaipata-on-secondary: #3a3000;
+  --color-samaipata-on-secondary-fixed: #221b00;
+  --color-samaipata-on-secondary-fixed-variant: #544600;
+  --color-samaipata-secondary-container: #ffdb3c;
+  --color-samaipata-on-secondary-container: #725f00;
+
+  /* Tertiary — Rosa coral */
+  --color-samaipata-tertiary: #ffb2bc;
+  --color-samaipata-tertiary-fixed: #ffd9dd;
+  --color-samaipata-tertiary-fixed-dim: #ffb2bc;
+  --color-samaipata-on-tertiary: #670023;
+  --color-samaipata-on-tertiary-fixed: #400012;
+  --color-samaipata-on-tertiary-fixed-variant: #910034;
+  --color-samaipata-tertiary-container: #ff7790;
+  --color-samaipata-on-tertiary-container: #77002a;
+
+  /* Error */
+  --color-samaipata-error: #ffb4ab;
+  --color-samaipata-on-error: #690005;
+  --color-samaipata-error-container: #93000a;
+  --color-samaipata-on-error-container: #ffdad6;
+
+  /* Surface containers (Material step) */
+  --color-samaipata-surface: #131313;
+  --color-samaipata-surface-dim: #131313;
+  --color-samaipata-surface-container-lowest: #0e0e0e;
+  --color-samaipata-surface-container-low: #1b1b1b;
+  --color-samaipata-surface-container: #1f1f1f;
+  --color-samaipata-surface-container-high: #2a2a2a;
+  --color-samaipata-surface-container-highest: #353535;
+  --color-samaipata-surface-bright: #393939;
+  --color-samaipata-surface-variant: #353535;
+  --color-samaipata-surface-inverse: #e2e2e2;
+  --color-samaipata-on-surface: #e2e2e2;
+  --color-samaipata-on-surface-variant: #bbcabf;
+
+  /* Outline / borders */
+  --color-samaipata-outline: #86948a;
+  --color-samaipata-outline-variant: #3c4a42;
+  --color-samaipata-inverse-on-surface: #303030;
+
+  /* Text on backgrounds */
+  --color-samaipata-background: #131313;
+  --color-samaipata-on-background: #e2e2e2;
+
+  /* Surface — Resplandor Solar (§2.11) */
+  --color-surface-page: #fafaf9;
+  --color-surface-card: #ffffff;
+  --color-surface-card-hover: #f5f5f4;
+  --color-surface-dark-page: #0c0a09;
+  --color-surface-dark-card: #1c1917;
+
+  /* Font families — Solo Inter (sans) + Outfit (display) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+
+  /* Animations */
+  --animate-slow-zoom: slow-zoom 20s ease-in-out infinite alternate;
+  --animate-fade-in: fade-in 1s ease-out forwards;
+  --animate-fade-in-up: fade-in-up 1s ease-out forwards;
+  --animate-title: title 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  --animate-blob: blob 7s infinite;
+  --animate-float-slow: float-slow 20s ease-in-out infinite;
+  --animate-float-slower: float-slow 28s ease-in-out infinite;
+  --animate-shimmer: shimmer 2s infinite;
+  --animate-pulse-soft: pulse-soft 3s ease-in-out infinite;
+  --animate-marquee: marquee var(--duration, 40s) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
+  --animate-border-beam: border-beam var(--duration, 4s) infinite linear;
+  --animate-slide: slide var(--speed, 4s) ease-in-out infinite alternate;
+
+  /* Sombras Boutique — §6.6: mapeo defensivo */
+  --shadow-sm: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 25px 50px rgba(0, 0, 0, 0.15);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.25);
+
+  /* Custom border radius tokens */
+  --radius-samaipata: 1rem;
+  --radius-lg-samaipata: 2rem;
+  --radius-xl-samaipata: 3rem;
+  --radius-2xl-samaipata: 2.5rem;
+  --radius-full-samaipata: 9999px;
+}
+
+/* Keyframes */
+@keyframes slow-zoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.15); }
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes title {
+  0% { opacity: 0; letter-spacing: -0.05em; }
+  100% { opacity: 1; letter-spacing: normal; }
+}
+
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.98); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% - var(--gap, 0px))); }
+}
+
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100% - var(--gap, 0px))); }
+}
+
+@keyframes border-beam {
+  100% { offset-distance: 100%; }
+}
+
+@keyframes slide {
+  0% { transform: translateY(0%); }
+  100% { transform: translateY(-100%); }
+}
+
+@keyframes dash {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 3.9%;
+  --primary: 0 0% 9%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 96.1%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 0 0% 96.1%;
+  --muted-foreground: 0 0% 45.1%;
+  --accent: 0 0% 96.1%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 89.8%;
+  --input: 0 0% 89.8%;
+  --ring: 0 0% 3.9%;
+  --chart-1: 12 76% 61%;
+  --chart-2: 173 58% 39%;
+  --chart-3: 197 37% 24%;
+  --chart-4: 43 74% 66%;
+  --chart-5: 27 87% 67%;
+  --radius: 0.5rem;
+
+  /* Mood Auras */
+  --vibe-adventure: 142 71% 45%;
+  --vibe-romance: 351 95% 71%;
+  --vibe-culture: 38 95% 59%;
+  --vibe-accent: var(--vibe-adventure);
+
+  /* Surface dark/light */
+  --surface-dark: 20 14% 4%;
+  --surface-light: 33 33% 97%;
+
+  /* Category vibes HSL values */
+  --vibe-heritage: 38 95% 59%;
+  --vibe-nature: 142 71% 45%;
+  --vibe-adventure-cat: 24 87% 59%;
+
+  /* Road status HSL values */
+  --road-open: 142 71% 45%;
+  --road-caution: 38 95% 59%;
+  --road-closed: 0 84% 60%;
+
+  /* Feedback status (aligned with road status) */
+  --feedback-success: var(--road-open);
+  --feedback-warning: var(--road-caution);
+  --feedback-error: var(--road-closed);
+  --feedback-info: 217 91% 60%;
+
+
+  /* Feedback backgrounds with opacity (for alert banners) */
+  --feedback-success-bg: 142 71% 8%;
+  --feedback-warning-bg: 38 95% 10%;
+  --feedback-error-bg: 0 84% 12%;
+  --feedback-info-bg: 217 91% 12%;
+
+  /* Shadows — Sombras Boutique (§6.6) */
+  --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.15);
+  --shadow-float: 0 25px 50px rgba(0, 0, 0, 0.25);
+  --shadow-neon: 0 0 30px rgba(5, 150, 105, 0.15);
+  --shadow-card-glow: 0 8px 32px 0 rgba(5, 150, 105, 0.12);
+
+  /* Safe Area Insets */
+  --sai-top: env(safe-area-inset-top, 0px);
+  --sai-bottom: env(safe-area-inset-bottom, 0px);
+  --sai-left: env(safe-area-inset-left, 0px);
+  --sai-right: env(safe-area-inset-right, 0px);
+
+  /* Fluid Typography System — v2.0 (§3.2) */
+  --text-hero: clamp(4rem, 12vw, 12rem);
+  --text-title: clamp(1.5rem, 3vw, 3rem);
+  --text-body: clamp(1rem, 1vw + 0.5rem, 1.25rem);
+  --text-caption: clamp(0.625rem, 1vw, 0.75rem);
+}
+
+.vibe-adventure { --vibe-accent: var(--vibe-adventure); }
+.vibe-romance { --vibe-accent: var(--vibe-romance); }
+.vibe-culture { --vibe-accent: var(--vibe-culture); }
+
+.dark {
+  --background: 0 0% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 9%;
+  --secondary: 0 0% 14.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 14.9%;
+  --muted-foreground: 0 0% 63.9%;
+  --accent: 0 0% 14.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 14.9%;
+  --input: 0 0% 14.9%;
+  --ring: 0 0% 83.1%;
+  --chart-1: 220 70% 50%;
+  --chart-2: 160 60% 45%;
+  --chart-3: 30 80% 55%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 340 75% 55%;
+
+}
+
+/* Utility classes */
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility btn-gradient-primary {
+  background-image: linear-gradient(135deg, var(--color-neon-emerald), var(--color-samaipata-primary-container));
+  color: var(--color-samaipata-on-primary);
+  transition: filter 200ms, transform 200ms;
+  &:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+}
+
+@utility border-ghost {
+  border: 1px solid color-mix(in hsl, white 15%, transparent);
+}
+@utility border-ghost-hover {
+  border: 1px solid color-mix(in hsl, white 25%, transparent);
+}
+
+
+@utility glass-premium {
+  backdrop-blur: var(--blur-xl, 24px);
+  border: 1px solid color-mix(in hsl, white 10%, transparent);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  background-color: color-mix(in hsl, white 5%, transparent);
+}
+
+@utility text-massive {
+  font-size: clamp(4rem, 12vw, 12rem);
+  line-height: 0.88;
+}
+
+@utility text-hero-display {
+  font-size: clamp(2.5rem, 6vw, 8rem);
+  line-height: 0.95;
+}
+
+@utility shadow-neon-emerald {
+  box-shadow: var(--shadow-neon);
+}
+
+@utility shadow-card-glow {
+  box-shadow: var(--shadow-card-glow);
+}
+
+@utility bento-rotate-pos {
+  transform: rotate(2deg);
+}
+
+@utility bento-rotate-neg {
+  transform: rotate(-2deg);
+}
+
+@utility tap-scale {
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility tap-scale-active {
+  transform: scale(0.95);
+}
+
+@utility glass-nav {
+  background: rgba(19, 19, 19, 0.6);
+  backdrop-filter: blur(20px);
+}
+
+@utility animate-dash {
+  stroke-dasharray: 10, 10;
+  animation: dash 20s linear infinite;
+}
+
+
+@utility touch-map {
+  touch-action: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+@utility safe-pad-top {
+  padding-top: var(--sai-top);
+}
+
+@utility safe-pad-bottom {
+  padding-bottom: var(--sai-bottom);
+}
+
+@utility rounded-card {
+  border-radius: var(--radius-samaipata);
+}
+
+@utility rounded-card-lg {
+  border-radius: var(--radius-lg-samaipata);
+}
+
+@utility rounded-card-xl {
+  border-radius: var(--radius-xl-samaipata);
+}
+
+@utility rounded-card-2xl {
+  border-radius: var(--radius-2xl-samaipata);
+}
+
+
+@utility animate-view-enter {
+  animation: view-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPLANDOR SOLAR — §2.11: Fondo cálido, contraste AAA
+   ═══════════════════════════════════════════════════════════ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overscroll-behavior: none;
+  }
+  body {
+    background-color: var(--color-stone-50);
+    color: var(--color-stone-900);
+    /* Prevent scroll offset container warnings from sticky/fixed children */
+    overflow-anchor: auto;
+  }
+  .dark body {
+    background-color: var(--color-stone-950);
+    color: var(--color-stone-100);
+  }
+}
+
+mark {
+  background-color: hsl(150 60% 80%);
+  color: hsl(150 60% 20%);
+  border-radius: 0.125rem;
+  padding: 0 0.125rem;
+}
+
+.dark mark {
+  background-color: hsl(150 60% 30%);
+  color: hsl(150 60% 90%);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MAPLIBRE CURSOR ISOLATION — evita que cursor del mapa
+   contamine sidebars, popups o elementos UI
+   ═══════════════════════════════════════════════════════════ */
+.maplibregl-canvas-container {
+  cursor: grab;
+}
+.maplibregl-canvas-container:active {
+  cursor: grabbing;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MAPLIBRE POPUP — Reset nativo para Infomercial Slate (§8.5)
+   Desnuda el contenedor de MapLibre para que Tailwind tome control
+   ═══════════════════════════════════════════════════════════ */
+.maplibregl-popup-content {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  position: relative;
+  z-index: 10;
+
+  /* Reset nativo — Tailwind controla todo el UI boutique */
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+
+  max-width: 18rem !important;
+  width: 18rem;
+}
+
+.maplibregl-popup-tip {
+  display: none !important;
+}

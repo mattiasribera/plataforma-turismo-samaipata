@@ -1,0 +1,46 @@
+# ════════════════════════════════════════════════════════════
+# SamaipataTurismo — EditorConfig
+# ════════════════════════════════════════════════════════════
+# Enforces consistent line endings, indentation, and whitespace
+# across all platforms (Linux, macOS, Windows).
+# https://editorconfig.org/
+# ════════════════════════════════════════════════════════════
+
+root = true
+
+# ── Defaults for all text files ───────────────────────────
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# ── C# / .NET ─────────────────────────────────────────────
+[*.{cs,csproj,sln,xml,config}]
+indent_size = 4
+
+# ── Docker / Docker Compose ───────────────────────────────
+[Dockerfile*]
+indent_size = 2
+
+[*.yml]
+indent_size = 2
+
+# ── Shell scripts ─────────────────────────────────────────
+[*.sh]
+end_of_line = lf
+indent_size = 2
+
+# ── Markdown (preserve trailing whitespace for line breaks) ─
+[*.md]
+trim_trailing_whitespace = false
+
+# ── JSON (no trailing whitespace in minified) ─────────────
+[*.json]
+indent_size = 2
+
+# ── SQL ───────────────────────────────────────────────────
+[*.sql]
+indent_size = 4

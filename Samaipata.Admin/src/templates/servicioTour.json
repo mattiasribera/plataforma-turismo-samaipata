@@ -1,0 +1,83 @@
+{
+  "id": "servicio-tour",
+  "tipo": "Servicio",
+  "nombre": "Tour / Guía Turístico",
+  "icono": "Compass",
+  "descripcion": "Tour guiado, paseo, excursión, trekking organizado",
+  "color": "teal",
+  "defaults": {
+    "moneda": "BOB",
+    "aceptaMascotas": false,
+    "opcionesVeganas": false,
+    "requiereGuia": true
+  },
+  "campos": {
+    "nombre": {
+      "placeholder": "Ej: Tour Fuerte + Cascadas Full Day",
+      "requerido": true,
+      "ayuda": "Nombre del tour o servicio de guía"
+    },
+    "descripcion": {
+      "placeholder": "Itinerario, qué incluye, qué verás...",
+      "requerido": true,
+      "maxLength": 500,
+      "ayuda": "Descripción completa del tour"
+    },
+    "subcategoria": {
+      "tipo": "select",
+      "opciones": ["Tour Cultural", "Tour de Naturaleza", "Trekking", "Tour Gastronómico", "Tour Fotográfico", "Guía Personalizado"],
+      "requerido": true,
+      "ayuda": "Tipo de tour"
+    },
+    "precioDesde": {
+      "placeholder": "Ej: 150",
+      "requerido": true,
+      "ayuda": "Precio por persona en Bolivianos"
+    },
+    "precioHasta": {
+      "placeholder": "Ej: 250",
+      "requerido": false,
+      "ayuda": "Precio máximo (si varía por grupo)"
+    },
+    "capacidad": {
+      "placeholder": "Ej: 15",
+      "requerido": false,
+      "ayuda": "Número máximo de personas por grupo"
+    },
+    "idiomas": {
+      "placeholder": "Ej: Español, Inglés, Portugués",
+      "requerido": true,
+      "ayuda": "Idiomas en que se ofrece el tour"
+    },
+    "dificultad": {
+      "tipo": "select",
+      "opciones": ["Baja", "Media", "Alta"],
+      "requerido": true,
+      "ayuda": "Nivel de exigencia física del tour"
+    },
+    "whatsApp": {
+      "placeholder": "+591 7XXXXXXX",
+      "requerido": true,
+      "ayuda": "WhatsApp del guía o agencia para reservas"
+    },
+    "telefono": {
+      "placeholder": "+591 3XXXXXXX",
+      "requerido": false,
+      "ayuda": "Teléfono fijo si tiene"
+    },
+    "direccion": {
+      "placeholder": "Punto de partida: Plaza Principal de Samaipata",
+      "requerido": false,
+      "ayuda": "Punto de encuentro o partida"
+    },
+    "latitud": { "requerido": false, "ayuda": "Punto de partida (opcional)" },
+    "longitud": { "requerido": false, "ayuda": "Punto de partida (opcional)" },
+    "fotos": {
+      "tipo": "imagenes",
+      "min": 1,
+      "max": 8,
+      "requerido": true,
+      "ayuda": "Fotos del tour: paisajes, actividades, grupo"
+    }
+  }
+}

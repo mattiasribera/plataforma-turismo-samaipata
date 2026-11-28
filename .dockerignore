@@ -1,0 +1,22 @@
+# .dockerignore — Raíz del proyecto SamaipataTurismo
+# Evita que Docker envíe basura al daemon (reduce context de 1.5 GB a ~5 MB)
+
+**/.vs/
+**/.vscode/
+**/.git/
+**/bin/
+**/obj/
+**/out/
+**/node_modules/
+**/.env
+**/.env.*
+**/.env.local
+**/tmp_build/
+**/Samaipata.Tests/
+**/docs/
+**/samaipata-web/
+**/Samaipata.Admin/
+**/*.db
+**/*.log
+**/.next/
+**/dist/

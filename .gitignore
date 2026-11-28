@@ -1,0 +1,148 @@
+# --- .NET CORE ---
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.dotsettings.user
+*.userosscache
+*.sln.docstate
+
+# --- SECRETS (nunca commitear appsettings reales) ---
+# Usar appsettings.example.json como plantilla
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+
+# --- NODE.JS / NEXT.JS ---
+node_modules/
+.next/
+out/
+build/
+dist/
+.vercel
+.turbo
+*.tsbuildinfo
+next-env.d.ts
+
+# --- ENVIRONMENT & SECRETS ---
+.env
+.env.*
+!.env.example
+!.env.vps.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.lan
+*.pem
+
+# --- DYNAMICALLY GENERATED CONFIGS (LAN IP detection) ---
+samaipata-web/public/config/api-config.json
+Samaipata.Admin/public/config/api-config.json
+
+# --- DOCKER VOLUMES (local data) ---
+postgres_data*/
+pgadmin_data*/
+
+# --- SYSTEM & LOGS ---
+.DS_Store
+Thumbs.db
+*.log
+[Log]*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- DATABASE ---
+*.db
+*.db-journal
+!Samaipata.Template.db.openclaw/
+
+# --- POSTGRES / POSTGIS INSTALLERS ---
+postgis*.exe
+pg*.exe
+*.msi
+
+# --- HANDOFF (generado por pipeline de agentes) ---
+handoff/
+
+# --- SPECS ---
+spec/
+
+# --- TEMP ---
+tmp/
+temp/
+temp_*/
+.cache/
+build_*.txt
+run_*.txt
+
+# --- WINDOWS (Visual Studio, IDE, OS artifacts) ---
+*.exe
+*.pdb
+*.log
+Thumbs.db
+desktop.ini
+*.lnk
+samaipata-web/playwright/.auth/
+test-results/
+*.tmp
+
+# === Config IDE/Editor local ===
+.cursorrules
+.qwen/
+.gemini-manifest.json
+
+# === Claude Code (no usado, pero GitNexus puede regenerarlo) ===
+CLAUDE.md
+.claude/
+
+# === Ignorados Críticos ===
+Samaipata.API/wwwroot/uploads/
+Samaipata.API/wwwroot/uploads/**
+samaipata-web/playwright-report/
+samaipata-web/build.txt
+samaipata-web/lint*.txt
+samaipata-web/temp_*.txt
+Samaipata.API/build_output.txt
+tmp_build/
+*.orig
+debug-*.png
+qa-evidence-*.png
+*.dump
+*.sublime-workspace
+.gitnexus
+
+# Reportes de QA (generados por agentes)
+reports/
+
+# === IDE / Editor local ===
+.idea/
+
+# === Backups y temporales ===
+*.bak
+*.swp
+*.sql.gz
+credentials.json
+service-account.json
+
+# === AI agent traces ===
+.agents/
+
+# === No markdown files (except READMEs) ===
+*.md
+!README.md
+!Samaipata.Admin/README.md
+!samaipata-web/README.md
+
+# === AI / Agent artifacts === 
+AGENTS.md
+.omo/
+
+# Runtime logs
+logs/
+
+# Playwright MCP artifacts
+.playwright-mcp/

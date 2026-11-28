@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════════════════════
+# SamaipataTurismo — Systemd Service Unit
+# ═══════════════════════════════════════════════════════════════════
+# Garantiza que el stack completo arranque automáticamente al
+# iniciar el VPS, con Tailscale conectado antes que Docker.
+#
+# Instalación:
+#   sudo cp scripts/samaipata.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable samaipata.service
+#   sudo systemctl start samaipata.service
+#
+# Verificación:
+#   sudo systemctl status samaipata.service
+#   journalctl -u samaipata.service -f
+# ═══════════════════════════════════════════════════════════════════
+
+[Unit]
+Description=SamaipataTurismo Stack — API, Database & Redis
+Requires=docker.service tailscaled.service
+After=docker.service tailscaled.service network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=root
+WorkingDirectory=/opt/samaipata
+Environment=COMPOSE_PROJECT_NAME=samaipata
+
+# Limpieza: matar compose anterior
+ExecStartPre=-/usr/bin/docker compose -f docker-compose.vps.yml --env-file /opt/samaipata/.env down --remove-orphans --timeout 15
+
+# Build + up (reconstruye si hay cambios en Dockerfile)
+ExecStart=/usr/bin/docker compose -f docker-compose.vps.yml --env-file /opt/samaipata/.env up -d --build
+
+# Limpiar imágenes huerfanas post-arranque
+ExecStartPost=/usr/bin/docker image prune -f
+
+# Parada ordenada con timeout generoso para migrations
+ExecStop=/usr/bin/docker compose -f docker-compose.vps.yml --env-file /opt/samaipata/.env down --timeout 30
+
+# Recarga sin downtime
+ExecReload=/usr/bin/docker compose -f docker-compose.vps.yml --env-file /opt/samaipata/.env restart
+
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=300
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

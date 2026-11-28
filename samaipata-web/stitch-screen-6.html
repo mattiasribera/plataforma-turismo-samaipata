@@ -1,0 +1,532 @@
+# STITCH BRIEF — DescubreSamaipata Homepage Redesign
+
+> **Proyecto:** Portal turístico municipal de Samaipata, Bolivia
+> **Stack:** Next.js 14 (App Router), TypeScript, Tailwind CSS, Framer Motion
+> **Objetivo:** Rediseño radical de la homepage a nivel Awwwards
+> **Fecha:** Marzo 2026
+> **Este documento es el ÚNICO contexto que Stitch necesita.**
+
+---
+
+## 1. CONTEXTO VISUAL
+
+### 1.1 Filosofía de Diseño
+
+**"Naturaleza ancestral con tecnología invisible"**
+
+El portal debe sentirse como abrir los ojos en un lodge de montaña en Samaipata: luz que entra suavemente, paisajes imponentes que absorben, y una interfaz que desaparece. El turista nunca debe pensar "estoy usando una app"; debe sentir "estoy explorando Samaipata".
+
+**Referencia de estilo:** Editorial Moderno / Revista de viajes premium.
+**Nivel de calidad objetivo:** Awwwards Site of the Day.
+**Tono visual:** Dramático, inmersivo, con momentos de calma y momentos de impacto.
+
+### 1.2 Principios Fundamentales
+
+#### Contraste Absoluto (OLED Strategy)
+
+El scroll debe crear un **choque visual dramático** entre secciones:
+
+```
+SECCIÓN 1: HERO        → bg-black puro (#000000) con texto blanco
+SECCIÓN 2: INTRO       → bg-white puro (#ffffff) con texto negro
+SECCIÓN 3: ATRACTIVOS  → bg-black puro con cards de imagen
+SECCIÓN 4: SERVICIOS   → bg-white puro
+SECCIÓN 5: CTA FINAL   → bg-black puro
+SECCIÓN 6: FOOTER      → bg-white puro
+```
+
+NUNCA usar grises intermedios como fondo de sección. Solo negro absoluto o blanco absoluto.
+
+#### Tipografía Gigante y Superpuesta
+
+Los títulos principales deben ser **masivos**, casi del tamaño de la pantalla:
+
+```
+Hero title:     clamp(4rem, 12vw, 12rem)  — ocupa casi todo el viewport
+Section h2:     clamp(2.5rem, 6vw, 8rem)  — impactante al hacer scroll
+Card title:     clamp(1.2rem, 2vw, 2.5rem) — legible pero potente
+```
+
+La tipografía debe **superponerse parcialmente a las imágenes** para crear profundidad tridimensional. No usar rectángulos perfectos de imagen + texto debajo.
+
+#### Asimetría y Bento Grid Roto
+
+ROMPER la cuadrícula uniforme de 3 columnas iguales. Usar layout asimétrico:
+
+```
+┌──────────────────────┬──────────┐
+│                      │          │
+│   CARD HERO          │ Normal   │
+│   (2 cols × 2 rows)  │          │
+│   Imagen gigante     ├──────────┤
+│   min-h: 600px       │          │
+│                      │ Small    │
+│                      │ (-mt)    │
+├──────────┬───────────┼──────────┤
+│ Small    │ Normal    │ Small    │
+│(offset)  │           │(offset)  │
+└──────────┴───────────┴──────────┘
+```
+
+Algunas cards deben flotar ligeramente fuera del flujo normal (márgenes negativos sutiles, offset horizontal).
+
+#### Imágenes Flotantes y Profundidad
+
+Las imágenes no deben ser rectángulos estáticos. Usar:
+
+- Imagen principal flotante en el hero con leve rotación (-2 a +2 grados)
+- Imagen secundaria superpuesta con borde negro (`border-4 border-black`)
+- Imágenes incrustadas dentro de la tipografía del hero
+- Gradientes de overlay para crear capas de profundidad
+
+#### Glassmorphism Selectivo (NO en todas partes)
+
+Glassmorphism SOLO en estos elementos:
+
+- Search bar flotante del hero
+- Navbar cuando se hace scroll
+- Offline banner
+- Modales y popups
+
+NUNCA en cards de listado (demasiado ruido visual).
+
+### 1.3 Paleta de Colores
+
+#### Fondo
+
+| Token | Hex | Uso |
+|-------|-----|-----|
+| Negro puro | `#000000` | Fondo de secciones oscuras (Hero, Atractivos, CTA) |
+| Blanco puro | `#ffffff` | Fondo de secciones claras (Intro, Servicios, Footer) |
+
+#### Acento Principal — "Selva y Sol"
+
+| Token | Hex | Uso |
+|-------|-----|-----|
+| Emerald 400 | `#34d399` | Texto destacado, CTAs, glow effects |
+| Emerald 500 | `#10b981` | Botones primarios, badges activos |
+| Emerald 600 | `#059669` | Hover de CTAs |
+| Amber 400 | `#fbbf24` | Servicios, gastronomía, sol |
+| Amber 500 | `#f59e0b` | Badges de servicios |
+
+#### Neón (para modo offline / destacados)
+
+| Token | Hex | Uso |
+|-------|-----|-----|
+| Neon Emerald | `#00ffa3` | Indicador online, borde de cards destacadas |
+| Neon Amber | `#ffd700` | Indicador parcial, precios |
+| Neon Rose | `#ff3b6f` | Indicador offline crítico |
+
+#### Texto sobre Negro
+
+| Rol | Color | Nota |
+|-----|-------|------|
+| Título principal | `#ffffff` (white) | 100% opacidad |
+| Subtítulo | `rgba(255,255,255,0.6)` | 60% opacidad |
+| Texto secundario | `rgba(255,255,255,0.35)` | 35% opacidad |
+| Texto ghost | `rgba(255,255,255,0.15)` | 15% opacidad |
+
+#### Texto sobre Blanco
+
+| Rol | Color | Nota |
+|-----|-------|------|
+| Título principal | `#000000` (black) | 100% opacidad |
+| Subtítulo | `rgba(0,0,0,0.45)` | 45% opacidad |
+| Texto secundario | `rgba(0,0,0,0.3)` | 30% opacidad |
+
+### 1.4 Tipografía
+
+#### Fuente Principal
+
+```css
+font-family: var(--font-outfit), system-ui, sans-serif;
+/* Backup: Inter */
+```
+
+#### Escala de Tamaños (clamp para responsividad)
+
+| Rol | CSS | Aprox móvil → desktop |
+|-----|-----|----------------------|
+| Hero title | `clamp(4rem, 12vw, 12rem)` | 64px → 192px |
+| Section h2 | `clamp(2.5rem, 6vw, 8rem)` | 40px → 128px |
+| Card title hero | `clamp(1.5rem, 3vw, 3rem)` | 24px → 48px |
+| Card title normal | `clamp(1.2rem, 2vw, 2rem)` | 19px → 32px |
+| Body text | `1rem` a `1.25rem` | 16px → 20px |
+| Caption/badge | `0.625rem` a `0.75rem` | 10px → 12px |
+
+#### Propiedades de Texto
+
+| Propiedad | Hero | Section h2 | Body |
+|-----------|------|-----------|------|
+| `font-weight` | 900 (black) | 900 (black) | 500 (medium) |
+| `letter-spacing` | `-0.01em` | `-0.02em` | normal |
+| `line-height` | `0.88` | `0.95` | `1.5` |
+| `text-transform` | `uppercase` | none | none |
+
+#### Comportamiento de Línea
+
+```
+leading-none       → 1.0    (hero titles)
+leading-tight      → 1.1    (section titles)
+leading-normal     → 1.5    (body text)
+leading-relaxed    → 1.625  (paragraphs)
+```
+
+### 1.5 Bordes Redondeados
+
+| Elemento | Radius | Tailwind |
+|----------|--------|----------|
+| Cards | 1.5rem (24px) | `rounded-3xl` |
+| Botones/Tags | 9999px (pill) | `rounded-full` |
+| Imagen flotante | 1rem (16px) | `rounded-2xl` |
+
+### 1.6 Sombras
+
+| Nivel | CSS | Uso |
+|-------|-----|-----|
+| `shadow-lg` | `0 10px 25px rgba(0,0,0,0.25)` | Cards en hover |
+| `shadow-2xl` | `0 25px 50px rgba(0,0,0,0.4)` | Imágenes flotantes, modales |
+| `shadow-neon` | `0 0 30px rgba(0,255,163,0.15)` | Cards destacadas |
+
+### 1.7 Espaciado (Whitespace es REY)
+
+El espaciado masivo es CLAVE para el estilo editorial:
+
+| Elemento | Spacing |
+|----------|---------|
+| Padding de secciones | `py-24 md:py-36 lg:py-48` |
+| Gap entre cards | `gap-4 md:gap-5` |
+| Margen entre header y grid | `mb-16 md:mb-24` |
+| Margen entre título y subtítulo | `mt-6 sm:mt-8` |
+| Padding horizontal del contenedor | `px-5 sm:px-8 md:px-12` |
+
+---
+
+## 2. CONTEXTO TÉCNICO
+
+### 2.1 Stack
+
+```json
+{
+  "framework": "Next.js 14.2.35",
+  "router": "App Router (app/[locale]/...)",
+  "language": "TypeScript 5.x",
+  "styles": "Tailwind CSS 4.x",
+  "animations": "Framer Motion 11.x",
+  "fonts": "next/font/google (Inter, Outfit)",
+  "images": "next/image (Image Optimization)",
+  "icons": "lucide-react",
+  "i18n": "next-intl (es, en, pt)",
+  "map": "MapLibre GL (mapas interactivos)"
+}
+```
+
+### 2.2 Tailwind Config (Custom Tokens)
+
+Los colores personalizados están definidos en `globals.css` como variables CSS:
+
+```css
+:root {
+  /* Neón */
+  --color-neon-emerald: #00ffa3;
+  --color-neon-amber: #ffd700;
+  --color-neon-rose: #ff3b6f;
+
+  /* Fuentes */
+  --font-outfit: 'Outfit', system-ui, sans-serif;
+  --font-inter: 'Inter', system-ui, sans-serif;
+}
+```
+
+Tailwind usa la extensión de colores estándar (`stone`, `emerald`, `amber`, etc.) más las variables CSS anteriores.
+
+### 2.3 Animaciones (Framer Motion)
+
+TODAS las animaciones usan Framer Motion. Patrón estándar:
+
+```tsx
+import { motion, useScroll, useTransform, useInView } from 'framer-motion';
+
+// Easing estándar del proyecto
+const EASE = [0.22, 1, 0.36, 1];
+
+// Animación de entrada
+const itemVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: {
+    opacity: 1, y: 0,
+    transition: { duration: 0.7, ease: EASE }
+  }
+};
+
+// Parallax scroll
+const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+const y = useTransform(scrollYProgress, [0, 1], ['0%', '25%']);
+
+// Scroll-triggered reveal
+const isInView = useInView(ref, { once: true, margin: '-50px' });
+```
+
+### 2.4 Imágenes
+
+Todas las imágenes usan `next/image` con:
+
+```tsx
+<Image
+  src={url}
+  alt={nombre}
+  fill                    // Layout fill (parent debe tener position + dimensiones)
+  className="object-cover"
+  sizes="(max-width: 768px) 100vw, 33vw"
+  priority={false}        // true solo para hero images
+/>
+```
+
+El parent siempre tiene `relative` + dimensiones explícitas (`h-[400px]` o `min-h-[600px]`).
+
+### 2.5 Componentes Base Disponibles
+
+| Componente | Librería | Uso |
+|-----------|----------|-----|
+| `motion.div` | framer-motion | Animaciones y parallax |
+| `Image` | next/image | Imágenes optimizadas |
+| `Link` | next/link | Navegación interna |
+| `Search, ArrowRight, ChevronDown, etc.` | lucide-react | Iconografía |
+| `cn()` | `@/lib/utils` | Merge de clases Tailwind |
+
+---
+
+## 3. DATOS (TypeScript Interfaces)
+
+### 3.1 AtractivoTuristico (lo que se muestra en las cards de atractivos)
+
+```typescript
+export interface AtractivoTuristico {
+  id: string;
+  nombre: string;                    // "El Fuerte de Samaipata"
+  slug: string;                      // "el-fuerte-samaipata"
+  descripcion: string;               // Texto corto para card
+  descripcionLarga?: string | null;  // Texto largo para ficha completa
+  imagenUrl: string;                 // URL de la imagen principal
+  galeria: string[];                 // Array de URLs de imágenes adicionales
+
+  // Relaciones
+  categoriaId: string;
+  categoria: Categoria;              // { id, nombre, slug, icono, color, ordenDisplay, esActiva }
+  ubicacionId: string;
+  ubicacion: Ubicacion;              // { id, nombre, latitud, longitud, direccion }
+
+  // Datos turísticos
+  altitudMetros?: number | null;     // 1750
+  tiempoVisitaMinutos?: number | null; // 120
+  dificultad?: string | null;        // "Media", "Alta"
+  mejorEpoca?: string | null;        // "Mayo a Octubre"
+  precioAproximado?: number | null;  // 30
+  moneda: string;                    // "BOB"
+
+  // Contacto
+  whatsApp?: string | null;          // "+59171234567"
+
+  // Coordenadas
+  latitud?: number | null;           // -18.178
+  longitud?: number | null;          // -63.758
+
+  // Estados
+  requiereGuia: boolean;
+  esPatrimonio: boolean;
+  esDestacado: boolean;
+  esActivo: boolean;
+  visitasCount: number;
+  puntuacion?: number | null;        // 4.8
+}
+```
+
+### 3.2 ServicioTuristico (lo que se muestra en las cards de servicios)
+
+```typescript
+export interface ServicioTuristico {
+  id: string;
+  nombre: string;                    // "Hotel Los Sueños"
+  slug: string;
+  descripcion?: string | null;
+  imagenPrincipal?: string | null;   // URL de la imagen principal
+  galeria: string[];
+
+  // Relaciones
+  categoriaId?: string | null;
+  categoria?: Categoria | null;
+  subcategoria?: string | null;      // "Restaurante", "Hostal", "Tour"
+
+  // Precios
+  precioDesde?: number | null;
+  precioHasta?: number | null;
+  moneda: string;
+
+  // Contacto
+  telefono?: string | null;
+  whatsApp?: string | null;
+  direccion?: string | null;
+
+  // Coordenadas
+  latitud?: number | null;
+  longitud?: number | null;
+
+  // Estados
+  esActivo: boolean;
+  aceptaMascotas: boolean;
+}
+```
+
+### 3.3 Categoria
+
+```typescript
+export interface Categoria {
+  id: string;
+  nombre: string;      // "Naturaleza", "Cultural", "Gastronomía", "Hospedaje"
+  slug: string;
+  icono?: string | null;
+  color?: string | null;
+  ordenDisplay: number;
+  esActiva: boolean;
+}
+```
+
+### 3.4 Ubicacion
+
+```typescript
+export interface Ubicacion {
+  id: string;
+  nombre: string;      // "Samaipata Centro"
+  latitud: number;
+  longitud: number;
+  direccion: string;
+  telefono?: string | null;
+  email?: string | null;
+}
+```
+
+---
+
+## 4. SECCIONES QUE STITCH DEBE DISEÑAR
+
+### 4.1 Hero Section (100vh, bg-black)
+
+**Objetivo:** Impacto inmediato en los primeros 3 segundos.
+
+**Elementos requeridos:**
+- Palabra "SAMAIPATA" gigante que ocupe casi todo el viewport
+- Imagen flotante a la derecha (solo desktop, 45% del ancho) con leve rotación
+- Imagen secundaria superpuesta con borde negro
+- Línea editorial superior: "Patrimonio de la Humanidad — Santa Cruz, Bolivia"
+- Subtítulo: "La magia del oriente boliviano."
+- 3 tags de navegación pill-shaped: "Atractivos", "Servicios", "Mapa"
+- Scroll indicator animado en la parte inferior
+
+**Animaciones (Framer Motion):**
+- Texto: `opacity: 0 → 1`, `y: 60 → 0`, delay: 0.4s
+- Imagen: `opacity: 0 → 1`, `x: 60 → 0`, delay: 0.6s
+- Tags: stagger con delay 1.4s
+- Parallax al hacer scroll: imagen baja 25%, texto sube 15%
+
+### 4.2 Sección Intro (bg-white, py-48)
+
+**Objetivo:** Contemplación editorial. Mucho espacio en blanco.
+
+**Elementos requeridos:**
+- Texto editorial masivo (6xl): "Desde el misticismo de *El Fuerte* hasta cascadas cristalinas ocultas en la *selva*."
+- Las palabras "El Fuerte" y "selva" en color emerald-600 itálica
+- Subtítulo secundario debajo con opacidad reducida
+- Parallax sutil del contenido
+
+### 4.3 Sección Atractivos (bg-black, Bento Grid asimétrico)
+
+**Objetivo:** Mostrar los atractivos principales de forma editorial.
+
+**Grid layout:**
+```
+FILA 1:
+  - Card HERO (2 cols × 2 rows): Imagen gigante, título grande, descripción visible
+  - Columna derecha: 2 cards apiladas (normal + small)
+
+FILA 2 (con offset horizontal del 5%):
+  - 3 cards (small + normal + small)
+```
+
+**Cada card contiene:**
+- Imagen de fondo (object-cover, min-h según tamaño)
+- Gradiente overlay: `from-black/90 via-black/20 to-transparent`
+- Categoría (badge uppercase, 10px)
+- Nombre del atractivo
+- Botón "Explorar" (siempre visible en hero, hover-reveal en las demás)
+
+**Tamaños de cards:**
+- Hero: `min-h-[600px]`, título `text-5xl`
+- Normal: `min-h-[320px]`, título `text-3xl`
+- Small: `min-h-[240px]`, título `text-lg`
+
+### 4.4 Sección Servicios (bg-white)
+
+**Objetivo:** Transición suave desde negro a blanco. Mostrar servicios.
+
+**Elementos:**
+- Título editorial: "Hospitalidad Samaipateña" (amber-500 en segunda línea)
+- Subtítulo
+- Grid 4 cols de cards de servicio (h-[320px], imagen de fondo + gradient)
+
+### 4.5 CTA Final (bg-black)
+
+**Objetivo:** Cierre dramático.
+
+**Elementos:**
+- Título gigante: "¿Listo para descubrir?"
+- "descubrir?" con gradiente emerald-400 → teal-300
+- Botón CTA: "Empezar Ruta" (bg-white, rounded-full, hover → bg-emerald-400)
+
+### 4.6 Footer (bg-white)
+
+**Elementos:**
+- Logo texto: "SAMAIPATA." con punto emerald
+- Copyright
+- 3 links: Atractivos, Servicios, Mapa
+
+---
+
+## 5. RESTRICCIONES IMPORTANTES
+
+### Lo que SÍ puede Stitch cambiar:
+- Layout de cada sección
+- Tamaños, espaciado, proporciones
+- Cómo se muestran las cards (overlay, posición del texto, etc.)
+- Efectos visuales (gradientes, overlays, bordes)
+- Animaciones y transiciones
+
+### Lo que Stitch NO debe cambiar:
+- Los nombres de los datos (nombre, imagenUrl, categoria.nombre, etc.)
+- La estructura de componentes (HeroSection.tsx, HomeClient.tsx)
+- Los imports de Next.js (`next/image`, `next/link`, `framer-motion`)
+- La paleta de colores (emerald, amber, neon-emerald)
+- El responsive behavior (mobile-first)
+
+### Salida esperada de Stitch:
+- Código JSX/TSX con Tailwind CSS listo para copiar
+- Especificaciones de spacing en px/rem
+- Valores de animación (duration, delay, easing)
+
+---
+
+## 6. IMÁGENES DE REFERENCIA (URLs Unsplash para prototipado)
+
+```typescript
+const IMAGES = [
+  'https://images.unsplash.com/photo-1518182170546-076616fdfa30?q=80&w=800&auto=format&fit=crop', // Fuerte/piedra
+  'https://images.unsplash.com/photo-1542224566-6e85f2e6772f?q=80&w=800&auto=format&fit=crop', // Paisaje montaña
+  'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=800&auto=format&fit=crop', // Cascada
+  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=800&auto=format&fit=crop', // Camino
+  'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=800&auto=format&fit=crop', // Carretera
+  'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=800&auto=format&fit=crop', // Lago
+];
+```
+
+---
+
+*Documento generado para Google Stitch. Contexto mínimo necesario para diseño editorial de homepage.*

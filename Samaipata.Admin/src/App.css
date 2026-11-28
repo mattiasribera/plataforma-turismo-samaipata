@@ -1,0 +1,10 @@
+/* App.css — Estilos globales adicionales para Samaipata Admin */
+/* La mayoría de estilos están en index.css con Tailwind */
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
