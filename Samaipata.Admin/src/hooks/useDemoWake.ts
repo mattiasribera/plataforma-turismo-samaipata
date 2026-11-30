@@ -1,59 +1,15 @@
-import { useEffect, useState } from 'react';
-import { isDemoBuild, pingApi } from '../lib/demoWake';
-
-const ESTIMATED_SECONDS = 60;
-const POLL_INTERVAL_MS = 3_000;
-const MAX_WAIT_MS = 120_000;
-
-export interface DemoWakeState {
-  /** True while the demo API has not answered yet (always false outside demo builds). */
-  waking: boolean;
-  /** Estimated seconds until the API is up, counting down to 0. */
-  secondsLeft: number;
-}
+import { useEffect, useSyncExternalStore } from 'react';
+import { getDemoWakeSnapshot, subscribeDemoWake, wakeDemoApi, type DemoWakeSnapshot } from '../lib/demoWake';
 
 /**
- * Demo builds only: polls the API health endpoint every few seconds until it answers or
- * MAX_WAIT_MS elapses (then sign-in is allowed anyway and a real error shows if it is still down).
+ * Reads the shared demo wake-up state (see lib/demoWake). Subscribers share one watcher and one
+ * countdown; unmounting only unsubscribes. Outside demo builds it is static: waking stays false.
  */
-export function useDemoWake(): DemoWakeState {
-  const [waking, setWaking] = useState(isDemoBuild);
-  const [secondsLeft, setSecondsLeft] = useState(ESTIMATED_SECONDS);
-
+export function useDemoWake(): DemoWakeSnapshot {
   useEffect(() => {
-    if (!isDemoBuild) return;
-
-    let cancelled = false;
-    let pollTimer: ReturnType<typeof setTimeout> | undefined;
-    const startedAt = Date.now();
-
-    const countdown = setInterval(() => {
-      setSecondsLeft((s) => Math.max(0, s - 1));
-    }, 1_000);
-
-    const stop = () => {
-      clearInterval(countdown);
-      if (!cancelled) setWaking(false);
-    };
-
-    // One request in flight at a time: the next poll is scheduled after the previous one settles.
-    const poll = async () => {
-      const awake = await pingApi();
-      if (cancelled) return;
-      if (awake || Date.now() - startedAt >= MAX_WAIT_MS) {
-        stop();
-        return;
-      }
-      pollTimer = setTimeout(poll, POLL_INTERVAL_MS);
-    };
-    void poll();
-
-    return () => {
-      cancelled = true;
-      clearInterval(countdown);
-      if (pollTimer) clearTimeout(pollTimer);
-    };
+    // main.tsx already starts it on load; idempotent, kept so the hook works on its own.
+    wakeDemoApi();
   }, []);
 
-  return { waking, secondsLeft };
+  return useSyncExternalStore(subscribeDemoWake, getDemoWakeSnapshot);
 }

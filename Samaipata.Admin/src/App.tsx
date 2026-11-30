@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { DemoWakeNotice } from './components/DemoWakeNotice';
+import { useDemoWake } from './hooks/useDemoWake';
+import { isDemoBuild } from './lib/demoWake';
 const NoPermission = lazy(() => import('./pages/NoPermission').then(m => ({ default: m.NoPermission })));
 
 const queryClient = new QueryClient({
@@ -45,12 +48,29 @@ const MonitoreoPage = lazy(() => import('./pages/MonitoreoPage').then(m => ({ de
 const BusquedasAnalytics = lazy(() => import('./pages/BusquedasAnalytics').then(m => ({ default: m.BusquedasAnalytics })));
 import { Toaster } from 'sonner';
 
-function LoadingFallback() {
+function PlainLoadingFallback() {
   return (
     <div className="flex items-center justify-center h-screen bg-slate-900">
       <div className="text-slate-400 animate-pulse text-sm">Cargando...</div>
     </div>
   );
+}
+
+/** Demo builds: during a cold start the shell shows the wake notice instead of the bare spinner text. */
+function DemoLoadingFallback() {
+  const { waking, notify } = useDemoWake();
+  if (!waking || !notify) return <PlainLoadingFallback />;
+  return (
+    <div className="flex items-center justify-center h-screen bg-slate-900 p-8">
+      <div className="w-full max-w-md">
+        <DemoWakeNotice />
+      </div>
+    </div>
+  );
+}
+
+function LoadingFallback() {
+  return isDemoBuild ? <DemoLoadingFallback /> : <PlainLoadingFallback />;
 }
 
 export function App() {

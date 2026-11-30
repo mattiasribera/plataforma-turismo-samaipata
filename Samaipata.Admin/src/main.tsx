@@ -48,7 +48,7 @@ const registerSW = async () => {
 }
 
 registerSW()
-// Demo builds only: start booting the sleeping free-plan API on first load.
+// Demo builds only: start the shared watcher that boots the sleeping free-plan API.
 wakeDemoApi()
 
 createRoot(document.getElementById('root')!).render(

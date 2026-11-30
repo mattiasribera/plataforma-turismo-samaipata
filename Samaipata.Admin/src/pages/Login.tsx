@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import { Lock, User, LogIn, AlertCircle, Info, Loader2 } from 'lucide-react';
+import { Lock, User, LogIn, AlertCircle, Info } from 'lucide-react';
 import { authService } from '../services/authService';
 import { useDemoWake } from '../hooks/useDemoWake';
+import { DemoWakeNotice } from '../components/DemoWakeNotice';
 
 function getLoginErrorMessage(err: unknown): string {
   if (isAxiosError(err)) {
@@ -28,7 +29,7 @@ export function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('expired') === '1';
-  const { waking, secondsLeft } = useDemoWake();
+  const { waking } = useDemoWake();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,22 +76,7 @@ export function Login() {
             </div>
           )}
 
-          {waking && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-start gap-3 text-amber-100 text-sm"
-            >
-              <Loader2 className="w-5 h-5 flex-shrink-0 text-amber-400 animate-spin" aria-hidden="true" />
-              <div>
-                <p className="font-semibold">Despertando la demo…</p>
-                <p>El servidor gratuito se apaga cuando nadie lo usa y tarda hasta un minuto en arrancar.</p>
-                <p className="mt-1 text-amber-200/80">
-                  {secondsLeft > 0 ? `Tiempo estimado: ${secondsLeft} s` : 'Ya casi está…'}
-                </p>
-              </div>
-            </div>
-          )}
+          <DemoWakeNotice />
 
           {error && (
             <div
