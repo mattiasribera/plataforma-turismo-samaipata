@@ -64,3 +64,4 @@ npx tsc --noEmit   # Type check
 
 - **Cloudflare Pages**: `npm run build && wrangler pages deploy dist/`
 - **Docker**: incluido en `docker-compose.dev.yml`
+- **Demo pública (Vercel)**: `vercel.json` compila con `VITE_DEMO_MODE=true`. Solo en ese build, la primera carga hace un `GET /api/health` para despertar la API gratuita de Render, y el login muestra un aviso con cuenta regresiva y consulta ese endpoint cada 3 s (hasta 2 min), habilitando el ingreso cuando responde. Sin esa variable el comportamiento no cambia.

@@ -71,4 +71,5 @@ npx playwright test
 ## 📦 Despliegue
 
 - **Vercel**: `vercel --prod` (frontend)
+- **Demo pública**: `vercel.json` compila con `NEXT_PUBLIC_DEMO_MODE=true`. Solo en ese build, la primera carga de cualquier página hace un `GET /api/health` (sin esperar respuesta ni mostrar errores) para despertar la API gratuita de Render. Sin esa variable el comportamiento no cambia.
 - **Docker**: `docker compose -f docker-compose.dev.yml --profile dev up -d`

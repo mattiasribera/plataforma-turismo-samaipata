@@ -1,6 +1,6 @@
 {
   "framework": "vite",
-  "buildCommand": "npm run build && mkdir -p dist/config && cp deploy/demo/api-config.json dist/config/api-config.json",
+  "buildCommand": "VITE_DEMO_MODE=true npm run build && mkdir -p dist/config && cp deploy/demo/api-config.json dist/config/api-config.json",
   "outputDirectory": "dist",
   "rewrites": [
     {
