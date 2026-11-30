@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App.tsx'
 import { toast } from 'sonner'
+import { wakeDemoApi } from './lib/demoWake'
 
 const registerSW = async () => {
   if ('serviceWorker' in navigator) {
@@ -47,6 +48,8 @@ const registerSW = async () => {
 }
 
 registerSW()
+// Demo builds only: start the shared watcher that boots the sleeping free-plan API.
+wakeDemoApi()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

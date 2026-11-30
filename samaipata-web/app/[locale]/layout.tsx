@@ -15,6 +15,7 @@ import { ContactoPopup } from '@/components/shared/ContactoPopup';
 import { AlertBanner } from '@/components/shared/AlertBanner';
 import { EmergencyFab } from '@/components/shared/EmergencyFab';
 import { ReconnectionToast } from '@/components/shared/ReconnectionToast';
+import { DemoWakePing } from '@/components/shared/DemoWakePing';
 import { Footer } from '@/components/shared/Footer';
 import { AnalyticsScripts, SeoMeta } from '@/components/shared/AnalyticsScripts';
 import { getPortalConfig } from '@/lib/fetch-config';
@@ -93,6 +94,7 @@ export default async function LocaleLayout({
             __html: `window.addEventListener('unhandledrejection', function(e) { if (process.env.NODE_ENV === 'development') console.warn('[Unhandled]', e.reason); });`
           }}
         />
+        <DemoWakePing />
         <AnalyticsScripts config={portalConfig} />
         <EmergencyFab />
         <a

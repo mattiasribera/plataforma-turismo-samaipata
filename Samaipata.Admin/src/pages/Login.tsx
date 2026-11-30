@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { Lock, User, LogIn, AlertCircle, Info } from 'lucide-react';
 import { authService } from '../services/authService';
+import { useDemoWake } from '../hooks/useDemoWake';
+import { DemoWakeNotice } from '../components/DemoWakeNotice';
 
 function getLoginErrorMessage(err: unknown): string {
   if (isAxiosError(err)) {
@@ -27,6 +29,7 @@ export function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('expired') === '1';
+  const { waking } = useDemoWake();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +75,8 @@ export function Login() {
               Su sesión expiró. Vuelva a iniciar sesión.
             </div>
           )}
+
+          <DemoWakeNotice />
 
           {error && (
             <div
@@ -125,7 +130,7 @@ export function Login() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || waking}
               className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-500/50 text-white font-semibold py-4 rounded-2xl shadow-lg shadow-emerald-500/20 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2"
             >
               {loading ? (
